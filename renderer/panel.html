@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AimDesk 控制面板</title>
+  <link rel="stylesheet" href="./panel.css" />
+</head>
+<body>
+  <!-- 顶部：标题 + 状态 + 开始/结束 -->
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6" />
+        <circle cx="12" cy="12" r="2" fill="currentColor" />
+        <path d="M12 1v5M12 18v5M1 12h5M18 12h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <span class="brand-name">AimDesk</span>
+      <span id="badge" class="badge">就绪</span>
+    </div>
+    <div class="sub">桌面壁纸层准心训练器</div>
+
+    <button id="toggle" class="big-btn" type="button">开始训练</button>
+    <div id="toggle-sub" class="toggle-sub">定位 Flick · 60 秒</div>
+
+    <div id="toast" class="toast" hidden></div>
+  </header>
+
+  <!-- 显示层 -->
+  <section id="layer" class="card">
+    <h2>显示层 <span id="layer-lock-hint" class="lock-hint" hidden>训练中已锁定</span></h2>
+    <div id="layer-seg" class="seg layer-seg" role="radiogroup" aria-label="显示层"></div>
+    <div id="layer-note" class="layer-note"></div>
+    <div class="display-row">
+      <label for="display">显示器</label>
+      <select id="display" aria-label="训练所在显示器">
+        <option value="0">主屏</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- 模式选择 -->
+  <section class="card">
+    <h2>训练模式</h2>
+    <div id="modes" class="modes"></div>
+  </section>
+
+  <!-- 设置 -->
+  <section id="settings" class="card">
+    <h2>设置 <span id="lock-hint" class="lock-hint" hidden>训练中已锁定</span></h2>
+
+    <div class="field">
+      <div class="field-head"><span>时长</span></div>
+      <div id="duration" class="seg"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-head"><span>目标大小</span><b id="targetSize-val">28 px</b></div>
+      <input id="targetSize" type="range" min="16" max="60" step="1" aria-label="目标大小" />
+      <div class="range-scale"><span>16</span><span>60</span></div>
+    </div>
+
+    <div class="field">
+      <div class="field-head"><span>目标直径（厘米）<i id="td-note" class="muted-note" hidden>悬浮模式</i></span><b id="targetDiameterCm-val">1.5 cm</b></div>
+      <input id="targetDiameterCm" type="range" min="0.5" max="8" step="0.5" aria-label="目标直径（厘米）" />
+      <div class="range-scale"><span>0.5</span><span>8.0</span></div>
+    </div>
+
+    <div class="field">
+      <div class="field-head"><span>移动速度</span><b id="speed-val">1.0×</b></div>
+      <input id="speed" type="range" min="0.5" max="2" step="0.1" aria-label="移动速度" />
+      <div class="range-scale"><span>0.5×</span><span>2.0×</span></div>
+    </div>
+
+    <div class="toggles">
+      <div class="toggle-row" data-key="hideIcons">
+        <span class="toggle-text"><b>隐藏桌面图标 <i id="dev-note" hidden>开发模式不生效</i></b><small>训练时隐藏，结束后自动恢复</small></span>
+        <button class="toggle" type="button" role="switch" aria-label="隐藏桌面图标"></button>
+      </div>
+      <div class="toggle-row" data-key="sound">
+        <span class="toggle-text"><b>音效 <i id="sound-note" class="muted-note" hidden>悬浮模式下静音</i></b><small>命中 / 结束提示音</small></span>
+        <button class="toggle" type="button" role="switch" aria-label="音效"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 成绩 -->
+  <section class="card">
+    <h2>成绩</h2>
+    <div id="last" class="last"></div>
+    <div id="chart-head" class="chart-head">
+      <div class="tabs" id="chart-tabs"></div>
+    </div>
+    <div id="chart" class="chart"></div>
+    <div id="chart-stats" class="chart-stats"></div>
+
+    <div class="hist-head">
+      <span>最近 <b id="hist-count">0</b> 局</span>
+      <span class="hist-actions">
+        <button id="clear" class="btn small danger" type="button">清空历史</button>
+        <span id="clear-confirm" class="confirm" hidden>
+          确定清空全部历史？
+          <button id="clear-yes" class="btn small danger solid" type="button">确认清空</button>
+          <button id="clear-no" class="btn small" type="button">取消</button>
+        </span>
+      </span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>模式</th><th>得分</th><th>关键指标</th></tr></thead>
+        <tbody id="hist-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 底部 -->
+  <footer class="foot">
+    <div class="keys">
+      <span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Q</kbd> 开始 / 结束</span>
+      <span><kbd>ESC</kbd> 训练中立即结束并隐藏（最顺手）</span>
+      <span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>X</kbd> 老板键：立即结束并隐藏训练层</span>
+      <span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>I</kbd> 面板</span>
+    </div>
+    <div class="foot-actions">
+      <button id="hide" class="btn" type="button">隐藏到托盘</button>
+      <button id="quit" class="btn" type="button">退出</button>
+    </div>
+  </footer>
+
+  <script src="./panel.js"></script>
+</body>
+</html>

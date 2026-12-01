@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>AimDesk</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; cursor: default; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <!--
+    壁纸页（B 包：游戏核心）。全部用普通 <script> 按顺序加载，共享 window.AimDesk 命名空间：
+      game/util.js     数值 / 统计 / Canvas 绘制小工具
+      game/audio.js    WebAudio 音效（命中 / 失误 / 倒计时）
+      game/effects.js  瞬时反馈：命中扩散环、× 标记、未命中红圈
+      game/modes.js    三种模式玩法：flick / reaction / tracking（含计分）
+      game/engine.js   状态机 idle → countdown → running → result，rAF 渲染循环，HUD 与结果卡
+      chain-test.js    入口：把 window.aimDesk 的 IPC 事件接到 Engine，并输出心跳日志
+  -->
+  <script src="./game/util.js"></script>
+  <script src="./game/audio.js"></script>
+  <script src="./game/effects.js"></script>
+  <script src="./game/modes.js"></script>
+  <script src="./game/engine.js"></script>
+  <script src="./chain-test.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+'use strict';
+/** 诊断：置顶红窗，先无防截屏属性(0-3s)，再设 WDA_EXCLUDEFROMCAPTURE(3-8s)。外部脚本在两个阶段分别截图。 */
+const koffi = require('koffi');
+const u = koffi.load('user32.dll');
+const k = koffi.load('kernel32.dll');
+const F = (m, s) => m.func(s);
+const GetModuleHandleW = F(k, 'intptr_t __stdcall GetModuleHandleW(str16)');
+const CreateWindowExW = F(u, 'intptr_t __stdcall CreateWindowExW(uint32, str16, str16, uint32, int32, int32, int32, int32, intptr_t, intptr_t, intptr_t, void*)');
+const SetWindowPos = F(u, 'int32 __stdcall SetWindowPos(intptr_t, intptr_t, int32, int32, int32, int32, uint32)');
+const SetWindowDisplayAffinity = F(u, 'int32 __stdcall SetWindowDisplayAffinity(intptr_t, uint32)');
+const DestroyWindow = F(u, 'int32 __stdcall DestroyWindow(intptr_t)');
+const SetClassLongW = F(u, 'uint16 __stdcall SetClassLongW(intptr_t, int32, intptr_t)');
+const CreateSolidBrush = F(koffi.load('gdi32.dll'), 'intptr_t __stdcall CreateSolidBrush(int32)');
+const InvalidateRect = F(u, 'int32 __stdcall InvalidateRect(intptr_t, void*, int32)');
+const UpdateWindow = F(u, 'int32 __stdcall UpdateWindow(intptr_t)');
+const WS_POPUP = 0x80000000, WS_VISIBLE = 0x10000000, WS_EX_TOPMOST = 0x8, WS_EX_TOOLWINDOW = 0x80;
+const inst = GetModuleHandleW(null);
+const h = BigInt(CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, 'STATIC', 'AimDeskAffinity', WS_POPUP | WS_VISIBLE, 560, 240, 300, 200, 0n, 0n, inst, null));
+SetClassLongW(h, -10, CreateSolidBrush(0x0000FF));
+InvalidateRect(h, null, 1); UpdateWindow(h);
+console.log('phase1 start: no affinity');
+setTimeout(() => { console.log('phase2 start: affinity →', SetWindowDisplayAffinity(h, 0x11)); }, 3000);
+setTimeout(() => { DestroyWindow(h); console.log('destroyed'); }, 8000);

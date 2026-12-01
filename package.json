@@ -1,0 +1,68 @@
+{
+  "name": "aim-desk",
+  "productName": "AimDesk",
+  "version": "0.1.0",
+  "description": "运行在 Windows 桌面壁纸层的 FPS 准心训练器",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "selftest": "electron . --selftest",
+    "smoke": "electron scripts/smoke.js --dev",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.aimdesk.app",
+    "productName": "AimDesk",
+    "copyright": "Copyright © 2026 AimDesk",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**",
+      "renderer/**",
+      "assets/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/koffi/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "artifactName": "AimDesk-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": false,
+      "shortcutName": "AimDesk"
+    },
+    "portable": {
+      "artifactName": "AimDesk-Portable-${version}.${ext}"
+    }
+  },
+  "dependencies": {
+    "koffi": "^2.9.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^26.18.0"
+  }
+}
